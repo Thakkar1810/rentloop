@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentLoop – Smart Rental Marketplace</title>
+<meta name="description" content="RentLoop is a smart rental marketplace. Rent electronics, furniture, vehicles, appliances and more by the day, week or month.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="header">
+  <a class="logo" href="#home">🔁 Rent<span>Loop</span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+  <nav class="nav" id="mainNav">
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#products">Explore</a>
+    <a href="#how">How It Works</a>
+    <a href="#earn">Earn With Us</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" id="wishlistBtn" aria-label="Wishlist">🤍 <span class="badge" id="wishCount">0</span></button>
+    <button class="icon-btn" id="cartBtn" aria-label="My bookings">🧺 <span class="badge" id="cartCount">0</span></button>
+    <button class="btn btn-ghost" id="loginBtn">Login</button>
+    <a class="btn btn-primary" href="#earn">+ List Item</a>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="home">
+  <div class="hero-text">
+    <p class="pill">✨ India’s Smart Rental Marketplace</p>
+    <h1>Don’t Buy It.<br><span>Rent It. Loop It.</span></h1>
+    <p class="hero-sub">Rent electronics, furniture, vehicles, appliances and more — by the day, week or month. Verified owners, easy booking, doorstep delivery and full deposit safety.</p>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="Search camera, sofa, bike, laptop…" aria-label="Search items">
+      <select id="citySelect" aria-label="Select city">
+        <option value="">All Cities</option>
+        <option>Anand</option><option>Ahmedabad</option><option>Vadodara</option>
+        <option>Surat</option><option>Rajkot</option><option>Mumbai</option>
+      </select>
+      <button class="btn btn-primary" type="submit">🔍 Search</button>
+    </form>
+    <div class="hero-tags">
+      <span>Popular:</span>
+      <button data-search="Camera">📷 Camera</button>
+      <button data-search="Laptop">💻 Laptop</button>
+      <button data-search="Sofa">🛋️ Sofa</button>
+      <button data-search="Bike">🏍️ Bike</button>
+      <button data-search="Tent">⛺ Tent</button>
+    </div>
+    <div class="stats">
+      <div><strong id="statItems">12+</strong><small>Items to rent</small></div>
+      <div><strong>4.9 ⭐</strong><small>User rating</small></div>
+      <div><strong>100%</strong><small>Deposit safe</small></div>
+      <div><strong>24 hrs</strong><small>Fast delivery</small></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80&auto=format&fit=crop" alt="Camera available for rent on RentLoop">
+    <div class="hero-card-info">
+      <div><strong>Canon EOS Camera</strong><small>⭐ 4.9 · Anand · Verified owner ✓</small></div>
+      <div class="price">₹499<small>/day</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Trust strip ===== -->
+<section class="trust">
+  <div>🛡️ <strong>Verified Owners</strong><small>ID-checked listings</small></div>
+  <div>🚚 <strong>Doorstep Delivery</strong><small>Pickup &amp; return included</small></div>
+  <div>💰 <strong>Deposit Safety</strong><small>100% refundable deposit</small></div>
+  <div>📞 <strong>24×7 Support</strong><small>We are always here</small></div>
+</section>
+
+<!-- ===== Categories ===== -->
+<section class="section" id="categories">
+  <h2>Browse by Category</h2>
+  <p class="section-sub">Pick a category. We will show only those items.</p>
+  <div class="category-grid" id="categoryGrid"></div>
+</section>
+
+<!-- ===== Products ===== -->
+<section class="section alt" id="products">
+  <h2>Explore Items Near You</h2>
+  <p class="section-sub">Real prices in ₹. No hidden charges. Deposit is fully refundable.</p>
+  <div class="toolbar">
+    <div class="filter-pills" id="filterPills"></div>
+    <select id="sortSelect" aria-label="Sort items">
+      <option value="popular">Sort: Most Popular</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+      <option value="rating">Top Rated</option>
+    </select>
+  </div>
+  <p class="result-count" id="resultCount"></p>
+  <div class="product-grid" id="productGrid"></div>
+  <div class="empty" id="emptyState" hidden>
+    <p>😔 No items found.</p>
+    <button class="btn btn-primary" id="clearFilters">Clear search &amp; filters</button>
+  </div>
+</section>
+
+<!-- ===== How it works ===== -->
+<section class="section" id="how">
+  <h2>How RentLoop Works</h2>
+  <p class="section-sub">Renting is easy. Only 4 simple steps.</p>
+  <div class="steps">
+    <div class="step"><span>1</span><h3>🔍 Find</h3><p>Search the item and choose your city and dates.</p></div>
+    <div class="step"><span>2</span><h3>📅 Book</h3><p>Pick start and end date. See full price clearly.</p></div>
+    <div class="step"><span>3</span><h3>🚚 Get It</h3><p>Doorstep delivery. Pay rent + refundable deposit.</p></div>
+    <div class="step"><span>4</span><h3>🔁 Return</h3><p>We pick it up. Deposit comes back to you.</p></div>
+  </div>
+</section>
+
+<!-- ===== Earn / List item ===== -->
+<section class="section alt" id="earn">
+  <div class="earn-wrap">
+    <div>
+      <h2>Earn Money From Your Idle Items 💸</h2>
+      <p class="section-sub left">Your camera, bike or sofa is sitting at home. List it on RentLoop and earn every month. You set the price. We handle booking, delivery and safety.</p>
+      <ul class="ticks">
+        <li>✅ Free listing — no charges to start</li>
+        <li>✅ Verified renters only</li>
+        <li>✅ Damage protection on every booking</li>
+        <li>✅ Payment in your bank within 24 hours</li>
+      </ul>
+      <div class="earn-calc">
+        <label for="earnRange">If your item rents for <strong id="earnPrice">₹500/day</strong></label>
+        <input type="range" id="earnRange" min="100" max="3000" step="100" value="500">
+        <p>You can earn about <strong id="earnMonthly">₹7,500/month</strong> <small>(15 rental days)</small></p>
+      </div>
+    </div>
+    <form class="card-form" id="listForm">
+      <h3>List Your Item</h3>
+      <label>Item name<input required id="fName" placeholder="e.g. Sony Camera"></label>
+      <label>Category
+        <select id="fCategory">
+          <option>Electronics</option><option>Furniture</option><option>Vehicles</option>
+          <option>Appliances</option><option>Adventure</option><option>Music &amp; Gaming</option>
+        </select>
+      </label>
+      <div class="two">
+        <label>Rent ₹/day<input required type="number" min="10" id="fPrice" placeholder="499"></label>
+        <label>Deposit ₹<input required type="number" min="0" id="fDeposit" placeholder="2000"></label>
+      </div>
+      <label>Your city
+        <select id="fCity"><option>Anand</option><option>Ahmedabad</option><option>Vadodara</option><option>Surat</option><option>Rajkot</option><option>Mumbai</option></select>
+      </label>
+      <button class="btn btn-primary full" type="submit">Publish My Item →</button>
+      <small class="muted">Your item will appear in Explore instantly.</small>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Reviews ===== -->
+<section class="section" id="reviews">
+  <h2>Loved by Students &amp; Families ❤️</h2>
+  <p class="section-sub">Real words from RentLoop users.</p>
+  <div class="review-grid">
+    <article class="review"><p>⭐⭐⭐⭐⭐</p><p>“I rented a camera for my college fest. Booking took 2 minutes and delivery was on time. Best experience!”</p><strong>Priya Patel</strong><small>BCA Student, Anand</small></article>
+    <article class="review"><p>⭐⭐⭐⭐⭐</p><p>“We shifted to a new flat and rented sofa, TV and washing machine for 3 months. Saved so much money.”</p><strong>Rahul Shah</strong><small>Ahmedabad</small></article>
+    <article class="review"><p>⭐⭐⭐⭐⭐</p><p>“My bike was idle at home. Now I earn ₹6,000+ every month from RentLoop. Deposit system is fully safe.”</p><strong>Meet Desai</strong><small>Item Owner, Vadodara</small></article>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="section alt" id="faq">
+  <h2>Common Questions</h2>
+  <p class="section-sub">Simple answers. No confusion.</p>
+  <div class="faq-list">
+    <details><summary>Is my deposit safe?</summary><p>Yes. Deposit is 100% refundable. When you return the item in good condition, full deposit comes back within 24 hours.</p></details>
+    <details><summary>What documents do I need?</summary><p>Only one government ID (Aadhaar / Driving Licence) for verification at delivery time.</p></details>
+    <details><summary>Can I extend my rental?</summary><p>Yes. Open My Bookings and extend in one tap. Extra days are charged at the same daily price.</p></details>
+    <details><summary>What if the item gets damaged?</summary><p>Every booking has damage protection. Small wear and tear is free. For big damage, repair cost is adjusted from the deposit fairly.</p></details>
+    <details><summary>How do owners get paid?</summary><p>Owner payment goes to their bank account within 24 hours after the rental starts.</p></details>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div>
+    <a class="logo light" href="#home">🔁 Rent<span>Loop</span></a>
+    <p>Smart Rental Marketplace.<br>Don’t buy it. Rent it. Loop it.</p>
+  </div>
+  <div><h4>Explore</h4><a href="#categories">Categories</a><a href="#products">All Items</a><a href="#how">How It Works</a><a href="#earn">Earn With Us</a></div>
+  <div><h4>Support</h4><a href="#faq">FAQ</a><a href="#reviews">Reviews</a><a href="mailto:support@rentloop.in">support@rentloop.in</a><a href="tel:+919999999999">+91 99999 99999</a></div>
+  <div><h4>Project</h4><p>Made by <strong>Maitri Thakkar</strong><br>TY BCA, CVM University, Anand</p><a href="https://github.com/Thakkar1810/rentloop" target="_blank" rel="noopener">GitHub Repository ↗</a></div>
+  <p class="copyright">© 2026 RentLoop · Made with ❤️ in Gujarat, India</p>
+</footer>
+
+<!-- ===== Product modal ===== -->
+<div class="modal-backdrop" id="productModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="close" data-close aria-label="Close">✕</button>
+    <img id="mImg" alt="">
+    <div class="modal-body">
+      <h3 id="mName"></h3>
+      <p class="muted" id="mMeta"></p>
+      <p id="mDesc"></p>
+      <div class="two">
+        <label>Start date<input type="date" id="mStart"></label>
+        <label>End date<input type="date" id="mEnd"></label>
+      </div>
+      <div class="bill" id="mBill"></div>
+      <button class="btn btn-primary full" id="mBook">Confirm Booking →</button>
+      <small class="muted">Free cancellation before delivery. Deposit is fully refundable.</small>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Cart drawer ===== -->
+<div class="drawer-backdrop" id="cartDrawer" hidden>
+  <aside class="drawer" aria-label="My bookings">
+    <button class="close" data-close aria-label="Close">✕</button>
+    <h3>🧺 My Bookings</h3>
+    <div id="cartItems"></div>
+    <div class="bill" id="cartBill"></div>
+    <button class="btn btn-primary full" id="checkoutBtn">Place Order →</button>
+  </aside>
+</div>
+
+<!-- ===== Login modal ===== -->
+<div class="modal-backdrop" id="loginModal" hidden>
+  <div class="modal small" role="dialog" aria-modal="true">
+    <button class="close" data-close aria-label="Close">✕</button>
+    <div class="modal-body">
+      <h3>Welcome to RentLoop 🔁</h3>
+      <p class="muted">Login to book faster and see your bookings.</p>
+      <form id="loginForm">
+        <label>Your name<input required id="loginName" placeholder="Maitri Thakkar"></label>
+        <label>Email<input required type="email" placeholder="you@example.com"></label>
+        <label>Password<input required type="password" minlength="6" placeholder="••••••••"></label>
+        <button class="btn btn-primary full" type="submit">Login →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
