@@ -31,6 +31,34 @@ let PRODUCTS = [
  { id:12, name:"Front-Load Washing Machine", category:"Appliances", price:329, deposit:5000, city:"Anand", rating:4.7, rentals:59, owner:"Mona J.", image:img("1626806787461-102c1bfaaea1"), desc:"7 kg fully automatic machine. Free installation and demo at your home." },
 ];
 
+
+/* ---------- MongoDB backend connection ----------
+   When RENTLOOP_API_URL is set in js/config.js, items, accounts and
+   bookings come from the Node.js + MongoDB backend. When it is empty,
+   the site runs in local demo mode so it never breaks. */
+const API_URL = (window.RENTLOOP_API_URL || "").replace(/\/$/, "");
+let apiToken = localStorage.getItem("rentloop_token") || "";
+async function api(path, options = {}) {
+  const res = await fetch(API_URL + path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(apiToken ? { Authorization: "Bearer " + apiToken } : {}), ...(options.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || "Server error. Please try again.");
+  return data;
+}
+async function loadItemsFromAPI() {
+  if (!API_URL) return;
+  try {
+    const items = await api("/api/items");
+    if (Array.isArray(items) && items.length) {
+      PRODUCTS = items.map(p => ({ ...p, id: p._id }));
+      renderCategories(); renderProducts();
+      console.log("RentLoop: items loaded from MongoDB backend.");
+    }
+  } catch (err) { console.warn("RentLoop backend not reachable, using local items.", err.message); }
+}
+
 /* ---------- State ---------- */
 let activeCategory = "All";
 let searchText = "";
@@ -203,12 +231,24 @@ $("wishlistBtn").onclick = () => {
  toast(" Wishlist: " + names);
  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
 };
-$("checkoutBtn").onclick = () => {
+$("checkoutBtn").onclick = async () => {
  if (!cart.length) { toast("Add an item first."); return; }
  if (!session) {
    $("cartDrawer").hidden = true;
    showAuth("login"); $("loginModal").hidden = false;
    toast("Please login or sign up to complete your booking.");
+   return;
+ }
+ if (API_URL) {
+   try {
+     const booking = await api("/api/bookings", { method: "POST", body: JSON.stringify({
+       items: cart.map(c => ({ itemId: c.id, days: c.days, start: c.start, end: c.end })) }) });
+     orders.push({ id: booking.bookingId, customer: session.name, email: session.email,
+       items: booking.items.map(i => `${i.name} (${i.days} days)`).join(", "),
+       total: booking.total, status: booking.status, date: new Date().toISOString().slice(0, 10) });
+     saveOrders(); cart = []; save(); $("cartDrawer").hidden = true;
+     toast(`Booking confirmed in MongoDB. Your Booking ID is ${booking.bookingId}.`);
+   } catch (err) { toast(err.message); }
    return;
  }
  let rent = 0, deposit = 0;
@@ -389,8 +429,20 @@ $("signupPassword").oninput = e => {
   $("strengthBar").style.background = colors[score];
   $("strengthText").textContent = v ? labels[score] : "Use 8+ characters with a number and a symbol for a strong password.";
 };
-$("signupForm").onsubmit = e => {
+$("signupForm").onsubmit = async e => {
   e.preventDefault();
+  if (API_URL) {
+    if ($("signupPassword").value !== $("signupConfirm").value) { $("signupError").textContent = "Passwords do not match. Please check again."; return; }
+    try {
+      const data = await api("/api/auth/signup", { method: "POST", body: JSON.stringify({
+        name: $("signupName").value.trim(), email: $("signupEmail").value.trim(),
+        phone: $("signupPhone").value.trim(), password: $("signupPassword").value }) });
+      apiToken = data.token; localStorage.setItem("rentloop_token", apiToken);
+      setSession(data.user); $("loginModal").hidden = true; e.target.reset();
+      toast(`Welcome to RentLoop, ${data.user.name.split(" ")[0]}. Account saved in MongoDB.`);
+    } catch (err) { $("signupError").textContent = err.message; }
+    return;
+  }
   const name = $("signupName").value.trim();
   const email = $("signupEmail").value.trim().toLowerCase();
   const phone = $("signupPhone").value.trim();
@@ -409,8 +461,20 @@ $("signupForm").onsubmit = e => {
 };
 
 /* Login (user + admin) */
-$("loginForm").onsubmit = e => {
+$("loginForm").onsubmit = async e => {
   e.preventDefault();
+  if (API_URL) {
+    try {
+      const data = await api("/api/auth/login", { method: "POST", body: JSON.stringify({
+        email: $("loginEmail").value.trim(), password: $("loginPassword").value }) });
+      apiToken = data.token; localStorage.setItem("rentloop_token", apiToken);
+      setSession(data.user, $("rememberMe").checked);
+      $("loginModal").hidden = true; $("loginError").textContent = "";
+      toast(`Welcome back, ${data.user.name.split(" ")[0]}.`);
+      if (data.user.role === "admin") openAdmin();
+    } catch (err) { $("loginError").textContent = err.message; }
+    return;
+  }
   const email = $("loginEmail").value.trim().toLowerCase();
   const pass = $("loginPassword").value;
   const remember = $("rememberMe").checked;
@@ -428,8 +492,26 @@ $("loginForm").onsubmit = e => {
 };
 
 /* Forgot password with demo reset code */
-$("forgotForm").onsubmit = e => {
+$("forgotForm").onsubmit = async e => {
   e.preventDefault();
+  if (API_URL) {
+    const email = $("forgotEmail").value.trim();
+    $("forgotError").textContent = ""; $("forgotSuccess").textContent = "";
+    try {
+      if (!resetCode) {
+        const data = await api("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+        resetCode = "sent"; $("otpBlock").hidden = false; $("forgotBtn").textContent = "Reset Password";
+        $("forgotSuccess").textContent = `Demo reset code: ${data.demoResetCode}`;
+      } else {
+        await api("/api/auth/reset-password", { method: "POST", body: JSON.stringify({
+          email, code: $("forgotOtp").value.trim(), newPassword: $("forgotNewPassword").value }) });
+        resetCode = null; $("otpBlock").hidden = true; $("forgotBtn").textContent = "Send Reset Code";
+        e.target.reset(); showAuth("login");
+        toast("Password reset successful. Please login with your new password.");
+      }
+    } catch (err) { $("forgotError").textContent = err.message; }
+    return;
+  }
   const email = $("forgotEmail").value.trim().toLowerCase();
   const user = users.find(u => u.email === email);
   $("forgotError").textContent = ""; $("forgotSuccess").textContent = "";
@@ -506,4 +588,4 @@ document.querySelectorAll(".modal-backdrop,.drawer-backdrop").forEach(m =>
  m.addEventListener("click", e => { if (e.target === m) m.hidden = true; }));
 
 /* ---------- Start ---------- */
-save(); renderCategories(); renderProducts();
+save(); renderCategories(); renderProducts(); loadItemsFromAPI();
