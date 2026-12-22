@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { User, Item, Booking } = require("./models");
+const { ITEMS } = require("./seed-data");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -25,6 +26,18 @@ async function connectDB() {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: "rentloop" });
     dbConnected = true;
     console.log("MongoDB connected: rentloop database");
+    // Auto-seed for easy college demo deployment: first run fills items + admin.
+    if ((await Item.countDocuments()) === 0) {
+      await Item.insertMany(ITEMS);
+      console.log(`Auto-seed: ${ITEMS.length} items added.`);
+    }
+    if (!(await User.findOne({ email: "admin@rentloop.in" }))) {
+      await User.create({
+        name: "RentLoop Admin", email: "admin@rentloop.in", phone: "",
+        passwordHash: await bcrypt.hash("Admin@123", 10), role: "admin",
+      });
+      console.log("Auto-seed: admin user created.");
+    }
   } catch (err) {
     console.error("MongoDB connection failed:", err.message);
   }
