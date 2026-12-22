@@ -33,7 +33,11 @@ RentLoop is a web-based Smart Rental Marketplace. Many people buy expensive item
 | List Your Item | Owner form; new item appears in Explore instantly |
 | Earnings Calculator | Slider showing expected monthly earning |
 | Reviews & FAQ | Trust building and common questions |
-| Login | Simple user login experience |
+| Login / Sign Up | Account creation with validation, password strength meter, remember-me login |
+| Forgot Password | Reset-code based password recovery flow |
+| Admin Dashboard | Admin-only panel: item management, registered users, bookings and booking value |
+| Smart Match | Unique recommendation feature: purpose + budget + days gives the best rental and saving estimate |
+| Dark / Light Mode | Theme toggle saved in the browser for the next visit |
 
 ## 5. Technology Used
 - **Frontend:** HTML5, CSS3, JavaScript (ES6)
